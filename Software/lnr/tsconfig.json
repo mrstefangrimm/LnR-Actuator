@@ -27,8 +27,12 @@
     "module": "ES2022",
     "useDefineForClassFields": false,
     "paths": {
-      "threeobject": ["./projects/threeobject/src/public-api"],
-      "overlaybutton": ["./projects/overlaybutton/src/public-api"]
+      "threeobject": [
+        "./projects/threeobject/src/public-api"
+      ],
+      "overlaybutton": [
+        "./projects/overlaybutton/src/public-api"
+      ]
     }
   },
   "references": [
