@@ -13,9 +13,13 @@ export class LnrEngine3dService implements OnDestroy {
   private renderer: THREE.WebGLRenderer
   private camera: THREE.PerspectiveCamera
   private scene: THREE.Scene
+  private controls: OrbitControls
   private frameId: number = null
 
-  private meshes = []
+  private readonly onResize = () => this.resize()
+  private readonly onDomContentLoaded = () => this.render()
+
+  private meshes: THREE.Object3D[] = []
 
   private materialBlue: THREE.Material
   private materialWhite: THREE.Material
@@ -25,25 +29,25 @@ export class LnrEngine3dService implements OnDestroy {
   private materialWood: THREE.Material
   private materialXray: THREE.Material
 
-  private groupStaticBaseSilver: LoadableObject
-  private groupStaticBaseGold: LoadableObject
-  private groupStaticBaseAnthracite: LoadableObject
-  private groupStaticBaseBlue: LoadableObject
-  groupStaticCoverBlue: LoadableObject
-  groupStaticCoverSilver: LoadableObject
-  groupCarriageSilver: LoadableObject
-  groupCarriageBlue: LoadableObject
-  groupCarriageGold: LoadableObject
-  groupCarriageAnthracite: LoadableObject
-  groupServoArmGold: LoadableObject
-  groupServoArmSilver: LoadableObject
-  groupServoArmAnthracite: LoadableObject
-  groupServoArmBlue: LoadableObject
-  groupRotationWhite: LoadableObject
-  groupRotationWood: LoadableObject
-  groupRotationBlue: LoadableObject
-  groupRotationSilver: LoadableObject
-  groupExtensionArm: LoadableObject
+  private groupStaticBaseSilver: LoadableObject = new NotLoadedObject()
+  private groupStaticBaseGold: LoadableObject = new NotLoadedObject()
+  private groupStaticBaseAnthracite: LoadableObject = new NotLoadedObject()
+  private groupStaticBaseBlue: LoadableObject = new NotLoadedObject()
+  groupStaticCoverBlue: LoadableObject = new NotLoadedObject()
+  groupStaticCoverSilver: LoadableObject = new NotLoadedObject()
+  groupCarriageSilver: LoadableObject = new NotLoadedObject()
+  groupCarriageBlue: LoadableObject = new NotLoadedObject()
+  groupCarriageGold: LoadableObject = new NotLoadedObject()
+  groupCarriageAnthracite: LoadableObject = new NotLoadedObject()
+  groupServoArmGold: LoadableObject = new NotLoadedObject()
+  groupServoArmSilver: LoadableObject = new NotLoadedObject()
+  groupServoArmAnthracite: LoadableObject = new NotLoadedObject()
+  groupServoArmBlue: LoadableObject = new NotLoadedObject()
+  groupRotationWhite: LoadableObject = new NotLoadedObject()
+  groupRotationWood: LoadableObject = new NotLoadedObject()
+  groupRotationBlue: LoadableObject = new NotLoadedObject()
+  groupRotationSilver: LoadableObject = new NotLoadedObject()
+  groupExtensionArm: LoadableObject = new NotLoadedObject()
 
   public constructor(private ngZone: NgZone) {
     const baseUrl = document.getElementsByTagName('base')[0].href
@@ -56,33 +60,26 @@ export class LnrEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId)
     }
     this.frameId = null
-    this.meshes.forEach(m => this.scene.remove(m))
-    this.materialBlue.dispose()
-    this.materialWhite.dispose()
-    this.materialAnthracite.dispose()
-    this.materialSilver.dispose()
-    this.materialGold.dispose()
-    this.materialWood.dispose()
-    this.materialXray.dispose()
-    this.groupStaticCoverBlue.dispose()
-    this.groupStaticCoverSilver.dispose()
-    this.groupStaticBaseSilver.dispose()
-    this.groupStaticBaseGold.dispose()
-    this.groupStaticBaseAnthracite.dispose()
-    this.groupStaticBaseBlue.dispose()
-    this.groupCarriageSilver.dispose()
-    this.groupCarriageBlue.dispose()
-    this.groupCarriageGold.dispose()
-    this.groupCarriageAnthracite.dispose()
-    this.groupServoArmGold.dispose()
-    this.groupServoArmSilver.dispose()
-    this.groupServoArmAnthracite.dispose()
-    this.groupServoArmBlue.dispose()
-    this.groupRotationWhite.dispose()
-    this.groupRotationWood.dispose()
-    this.groupRotationBlue.dispose()
-    this.groupRotationSilver.dispose()
-    this.groupExtensionArm.dispose()
+    window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded)
+    window.removeEventListener('resize', this.onResize)
+    this.controls?.dispose()
+    this.meshes.forEach(m => {
+      m.traverse(child => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry?.dispose()
+        }
+      })
+      this.scene?.remove(m)
+    })
+    this.meshes = []
+    this.materialBlue?.dispose()
+    this.materialWhite?.dispose()
+    this.materialAnthracite?.dispose()
+    this.materialSilver?.dispose()
+    this.materialGold?.dispose()
+    this.materialWood?.dispose()
+    this.materialXray?.dispose()
+    this.renderer?.dispose()
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
@@ -106,9 +103,9 @@ export class LnrEngine3dService implements OnDestroy {
     this.camera.position.set(100, 150, 100)
     this.scene.add(this.camera)
 
-    const controls = new OrbitControls(this.camera, this.renderer.domElement)
-    controls.minDistance = 50
-    controls.maxDistance = 500
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.controls.minDistance = 50
+    this.controls.maxDistance = 500
 
     const light = new THREE.PointLight(0xffffff, 10, 0, 0)
     light.position.set(300, -700, 0)
@@ -122,7 +119,7 @@ export class LnrEngine3dService implements OnDestroy {
     this.scene.add(hemiLight);
 
     this.materialBlue = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0,0,255),
+      color: 0x0000FF,
       roughness: 0.5,
       metalness: 0,
     })
@@ -225,12 +222,15 @@ export class LnrEngine3dService implements OnDestroy {
       const model = LoadedObject.createFromSketchup(origin, this.zero, material);
       model.loadInvisible(asset).subscribe({
         next: object3d => {
+          this.meshes.push(object3d)
           this.scene.add(object3d)
           subscriber.next(model)
+          subscriber.complete()
         },
         error: () => {
           console.warn(LnrEngine3dService.name, "loadAndAdd", asset, "not shown.")
           subscriber.next(new NotLoadedObject())
+          subscriber.complete()
         }
       })
     })
@@ -241,12 +241,15 @@ export class LnrEngine3dService implements OnDestroy {
       const model = LoadedObject.createFromSketchup(origin, this.zero, material);
       model.load(asset).subscribe({
         next: object3d => {
+          this.meshes.push(object3d)
           this.scene.add(object3d)
           subscriber.next(model)
+          subscriber.complete()
         },
         error: () => {
           console.warn(LnrEngine3dService.name, "loadAndAdd", asset, "not shown.")
           subscriber.next(new NotLoadedObject())
+          subscriber.complete()
         }
       })
     })
@@ -261,13 +264,9 @@ export class LnrEngine3dService implements OnDestroy {
         this.render()
       }
       else {
-        window.addEventListener('DOMContentLoaded', () => {
-          this.render()
-        })
+        window.addEventListener('DOMContentLoaded', this.onDomContentLoaded)
       }
-      window.addEventListener('resize', () => {
-        this.resize()
-      })
+      window.addEventListener('resize', this.onResize)
     })
   }
 
