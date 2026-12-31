@@ -6,6 +6,7 @@ import {
   OnDestroy,
   AfterViewInit,
   ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LnrEngine3dService } from './lnrengine3d.service';
@@ -17,17 +18,17 @@ import { Overlaybutton, OverlaybuttonClickArgs } from 'overlaybutton';
   selector: 'app-root',
   imports: [RouterOutlet, Overlaybutton],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.component.css',
 })
 export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
-  constructor(
-    public context: LnrService,
-    private readonly engine3d: LnrEngine3dService,
-  ) {
+  context = inject(LnrService);
+  private readonly engine3d = inject(LnrEngine3dService);
+
+  constructor() {
     console.info(AppComponent.name, "c'tor");
   }
 

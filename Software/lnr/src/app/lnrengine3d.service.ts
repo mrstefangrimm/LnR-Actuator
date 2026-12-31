@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Vector3 } from 'three';
-import { ElementRef, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
 import { Observable, Subscription } from 'rxjs';
@@ -49,7 +49,9 @@ export class LnrEngine3dService implements OnDestroy {
   groupRotationSilver: LoadableObject = new NotLoadedObject();
   groupExtensionArm: LoadableObject = new NotLoadedObject();
 
-  public constructor(private ngZone: NgZone) {
+  private ngZone = inject(NgZone);
+
+  public constructor() {
     const baseUrl = document.getElementsByTagName('base')[0].href;
     console.info(LnrEngine3dService.name, "c'tor", 'base url', baseUrl);
   }
