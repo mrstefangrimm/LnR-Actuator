@@ -13,7 +13,7 @@ export class LnrEngine3dService implements OnDestroy {
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
   private controls: OrbitControls;
-  private frameId: number = null;
+  private frameId: number | null = null;
 
   private readonly onResize = () => this.resize();
   private readonly onDomContentLoaded = () => this.render();
