@@ -5,9 +5,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
 import { Observable } from 'rxjs';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class LnrEngine3dService implements OnDestroy {
-
   private readonly zero: Vector3 = new Vector3(0, 0, 0);
 
   private renderer: THREE.WebGLRenderer;
@@ -51,11 +50,11 @@ export class LnrEngine3dService implements OnDestroy {
 
   public constructor(private ngZone: NgZone) {
     const baseUrl = document.getElementsByTagName('base')[0].href;
-    console.info(LnrEngine3dService.name, "c'tor", "base url", baseUrl);
+    console.info(LnrEngine3dService.name, "c'tor", 'base url', baseUrl);
   }
 
   ngOnDestroy() {
-    console.info(LnrEngine3dService.name, "ngOnDestroy");
+    console.info(LnrEngine3dService.name, 'ngOnDestroy');
     if (this.frameId != null) {
       cancelAnimationFrame(this.frameId);
     }
@@ -63,8 +62,8 @@ export class LnrEngine3dService implements OnDestroy {
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     this.controls?.dispose();
-    this.meshes.forEach(m => {
-      m.traverse(child => {
+    this.meshes.forEach((m) => {
+      m.traverse((child) => {
         if (child instanceof THREE.Mesh) {
           child.geometry?.dispose();
         }
@@ -83,7 +82,7 @@ export class LnrEngine3dService implements OnDestroy {
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
-    console.info(LnrEngine3dService.name, "createScene");
+    console.info(LnrEngine3dService.name, 'createScene');
 
     const w = width;
     const h = height;
@@ -91,7 +90,7 @@ export class LnrEngine3dService implements OnDestroy {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: canvas.nativeElement,
-      alpha: true,     // transparent background
+      alpha: true, // transparent background
       antialias: true, // smooth edges
     });
     this.renderer.setSize(w, h);
@@ -119,36 +118,36 @@ export class LnrEngine3dService implements OnDestroy {
     this.scene.add(hemiLight);
 
     this.materialBlue = new THREE.MeshStandardMaterial({
-      color: 0x0000FF,
+      color: 0x0000ff,
       roughness: 0.5,
       metalness: 0,
     });
     this.materialWhite = new THREE.MeshStandardMaterial({
-      color: 0xFFFFFF,
+      color: 0xffffff,
       metalness: 0,
     });
     this.materialAnthracite = new THREE.MeshStandardMaterial({
-      color: 0x383E42,
+      color: 0x383e42,
       roughness: 0.5,
       metalness: 0,
     });
     this.materialSilver = new THREE.MeshStandardMaterial({
-      color: 0xAAA9AD,
+      color: 0xaaa9ad,
       roughness: 0.5,
       metalness: 1.0,
     });
     this.materialGold = new THREE.MeshStandardMaterial({
-      color: 0xFFD700,
+      color: 0xffd700,
       roughness: 0.5,
       metalness: 1.0,
     });
     this.materialWood = new THREE.MeshStandardMaterial({
-      color: 0xBA8C63,
+      color: 0xba8c63,
       roughness: 0.5,
       metalness: 0,
     });
     this.materialXray = new THREE.MeshPhysicalMaterial({
-      color: 0x0000FF,
+      color: 0x0000ff,
       metalness: 0,
       roughness: 0,
       alphaTest: 0.5,
@@ -158,112 +157,195 @@ export class LnrEngine3dService implements OnDestroy {
       transparent: true,
     });
 
-    this.loadInvisibleAndAdd(this.zero, this.materialBlue, 'assets/LnR-VirmsGroupStaticCoverBlue.obj').subscribe({
-      next: obj => this.groupStaticCoverBlue = obj
+    this.loadInvisibleAndAdd(
+      this.zero,
+      this.materialBlue,
+      'assets/LnR-VirmsGroupStaticCoverBlue.obj',
+    ).subscribe({
+      next: (obj) => (this.groupStaticCoverBlue = obj),
     });
-    this.loadInvisibleAndAdd(this.zero, this.materialSilver, 'assets/LnR-VirmsGroupStaticCoverSilver.obj').subscribe({
-      next: obj => this.groupStaticCoverSilver = obj
+    this.loadInvisibleAndAdd(
+      this.zero,
+      this.materialSilver,
+      'assets/LnR-VirmsGroupStaticCoverSilver.obj',
+    ).subscribe({
+      next: (obj) => (this.groupStaticCoverSilver = obj),
     });
-    this.loadAndAdd(this.zero, this.materialSilver, 'assets/LnR-VirmsGroupStaticBaseSilver.obj').subscribe({
-      next: obj => this.groupStaticBaseSilver = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialSilver,
+      'assets/LnR-VirmsGroupStaticBaseSilver.obj',
+    ).subscribe({
+      next: (obj) => (this.groupStaticBaseSilver = obj),
     });
-    this.loadAndAdd(this.zero, this.materialGold, 'assets/LnR-VirmsGroupStaticBaseGold.obj').subscribe({
-      next: obj => this.groupStaticBaseGold = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialGold,
+      'assets/LnR-VirmsGroupStaticBaseGold.obj',
+    ).subscribe({
+      next: (obj) => (this.groupStaticBaseGold = obj),
     });
-    this.loadAndAdd(this.zero, this.materialAnthracite, 'assets/LnR-VirmsGroupStaticBaseAnthracite.obj').subscribe({
-      next: obj => this.groupStaticBaseAnthracite = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialAnthracite,
+      'assets/LnR-VirmsGroupStaticBaseAnthracite.obj',
+    ).subscribe({
+      next: (obj) => (this.groupStaticBaseAnthracite = obj),
     });
-    this.loadAndAdd(this.zero, this.materialBlue, 'assets/LnR-VirmsGroupStaticBaseBlue.obj').subscribe({
-      next: obj => this.groupStaticBaseBlue = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialBlue,
+      'assets/LnR-VirmsGroupStaticBaseBlue.obj',
+    ).subscribe({
+      next: (obj) => (this.groupStaticBaseBlue = obj),
     });
-    this.loadAndAdd(this.zero, this.materialSilver, 'assets/LnR-VirmsGroupCarriageSilver.obj').subscribe({
-      next: obj => this.groupCarriageSilver = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialSilver,
+      'assets/LnR-VirmsGroupCarriageSilver.obj',
+    ).subscribe({
+      next: (obj) => (this.groupCarriageSilver = obj),
     });
-    this.loadAndAdd(this.zero, this.materialBlue, 'assets/LnR-VirmsGroupCarriageBlue.obj').subscribe({
-      next: obj => this.groupCarriageBlue = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialBlue,
+      'assets/LnR-VirmsGroupCarriageBlue.obj',
+    ).subscribe({
+      next: (obj) => (this.groupCarriageBlue = obj),
     });
-    this.loadAndAdd(this.zero, this.materialGold, 'assets/LnR-VirmsGroupCarriageGold.obj').subscribe({
-      next: obj => this.groupCarriageGold = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialGold,
+      'assets/LnR-VirmsGroupCarriageGold.obj',
+    ).subscribe({
+      next: (obj) => (this.groupCarriageGold = obj),
     });
-    this.loadAndAdd(this.zero, this.materialAnthracite, 'assets/LnR-VirmsGroupCarriageAnthracite.obj').subscribe({
-      next: obj => this.groupCarriageAnthracite = obj
+    this.loadAndAdd(
+      this.zero,
+      this.materialAnthracite,
+      'assets/LnR-VirmsGroupCarriageAnthracite.obj',
+    ).subscribe({
+      next: (obj) => (this.groupCarriageAnthracite = obj),
     });
-    this.loadAndAdd(new Vector3(10.14, -46.93, 0), this.materialGold, 'assets/LnR-VirmsGroupServoArmGold.obj').subscribe({
-      next: obj => this.groupServoArmGold = obj
+    this.loadAndAdd(
+      new Vector3(10.14, -46.93, 0),
+      this.materialGold,
+      'assets/LnR-VirmsGroupServoArmGold.obj',
+    ).subscribe({
+      next: (obj) => (this.groupServoArmGold = obj),
     });
-    this.loadAndAdd(new Vector3(10.14, -46.93, 0), this.materialSilver, 'assets/LnR-VirmsGroupServoArmSilver.obj').subscribe({
-      next: obj => this.groupServoArmSilver = obj
+    this.loadAndAdd(
+      new Vector3(10.14, -46.93, 0),
+      this.materialSilver,
+      'assets/LnR-VirmsGroupServoArmSilver.obj',
+    ).subscribe({
+      next: (obj) => (this.groupServoArmSilver = obj),
     });
-    this.loadAndAdd(new Vector3(10.14, -46.93, 0), this.materialAnthracite, 'assets/LnR-VirmsGroupServoArmAnthracite.obj').subscribe({
-      next: obj => this.groupServoArmAnthracite = obj
+    this.loadAndAdd(
+      new Vector3(10.14, -46.93, 0),
+      this.materialAnthracite,
+      'assets/LnR-VirmsGroupServoArmAnthracite.obj',
+    ).subscribe({
+      next: (obj) => (this.groupServoArmAnthracite = obj),
     });
-    this.loadAndAdd(new Vector3(10.14, -46.93, 0), this.materialBlue, 'assets/LnR-VirmsGroupServoArmBlue.obj').subscribe({
-      next: obj => this.groupServoArmBlue = obj
+    this.loadAndAdd(
+      new Vector3(10.14, -46.93, 0),
+      this.materialBlue,
+      'assets/LnR-VirmsGroupServoArmBlue.obj',
+    ).subscribe({
+      next: (obj) => (this.groupServoArmBlue = obj),
     });
-    this.loadAndAdd(new Vector3(8.43, 0, -19), this.materialWhite, 'assets/LnR-VirmsGroupRotationWhite.obj').subscribe({
-      next: obj => this.groupRotationWhite = obj
+    this.loadAndAdd(
+      new Vector3(8.43, 0, -19),
+      this.materialWhite,
+      'assets/LnR-VirmsGroupRotationWhite.obj',
+    ).subscribe({
+      next: (obj) => (this.groupRotationWhite = obj),
     });
-    this.loadAndAdd(new Vector3(8.43, 0, -19), this.materialWood, 'assets/LnR-VirmsGroupRotationWood.obj').subscribe({
-      next: obj => this.groupRotationWood = obj
+    this.loadAndAdd(
+      new Vector3(8.43, 0, -19),
+      this.materialWood,
+      'assets/LnR-VirmsGroupRotationWood.obj',
+    ).subscribe({
+      next: (obj) => (this.groupRotationWood = obj),
     });
-    this.loadAndAdd(new Vector3(8.43, 0, -19), this.materialBlue, 'assets/LnR-VirmsGroupRotationBlue.obj').subscribe({
-      next: obj => this.groupRotationBlue = obj
+    this.loadAndAdd(
+      new Vector3(8.43, 0, -19),
+      this.materialBlue,
+      'assets/LnR-VirmsGroupRotationBlue.obj',
+    ).subscribe({
+      next: (obj) => (this.groupRotationBlue = obj),
     });
-    this.loadAndAdd(new Vector3(8.43, 0, -19), this.materialSilver, 'assets/LnR-VirmsGroupRotationSilver.obj').subscribe({
-      next: obj => this.groupRotationSilver = obj
+    this.loadAndAdd(
+      new Vector3(8.43, 0, -19),
+      this.materialSilver,
+      'assets/LnR-VirmsGroupRotationSilver.obj',
+    ).subscribe({
+      next: (obj) => (this.groupRotationSilver = obj),
     });
-    this.loadAndAdd(new Vector3(0.65, 2.41, 0), this.materialBlue, 'assets/LnR-VirmsGroupExtensionArm.obj').subscribe({
-      next: obj => this.groupExtensionArm = obj
+    this.loadAndAdd(
+      new Vector3(0.65, 2.41, 0),
+      this.materialBlue,
+      'assets/LnR-VirmsGroupExtensionArm.obj',
+    ).subscribe({
+      next: (obj) => (this.groupExtensionArm = obj),
     });
   }
 
-  private loadInvisibleAndAdd(origin: Vector3, material: THREE.Material, asset: string) : Observable<LoadableObject> {
-    return new Observable<LoadableObject>(subscriber => {
+  private loadInvisibleAndAdd(
+    origin: Vector3,
+    material: THREE.Material,
+    asset: string,
+  ): Observable<LoadableObject> {
+    return new Observable<LoadableObject>((subscriber) => {
       const model = LoadedObject.createFromSketchup(origin, this.zero, material);
       model.loadInvisible(asset).subscribe({
-        next: object3d => {
+        next: (object3d) => {
           this.meshes.push(object3d);
           this.scene.add(object3d);
           subscriber.next(model);
           subscriber.complete();
         },
         error: () => {
-          console.warn(LnrEngine3dService.name, "loadAndAdd", asset, "not shown.");
+          console.warn(LnrEngine3dService.name, 'loadAndAdd', asset, 'not shown.');
           subscriber.next(new NotLoadedObject());
           subscriber.complete();
-        }
+        },
       });
     });
   }
 
-  private loadAndAdd(origin: Vector3, material: THREE.Material, asset: string) : Observable<LoadableObject> {
-    return new Observable<LoadableObject>(subscriber => {
+  private loadAndAdd(
+    origin: Vector3,
+    material: THREE.Material,
+    asset: string,
+  ): Observable<LoadableObject> {
+    return new Observable<LoadableObject>((subscriber) => {
       const model = LoadedObject.createFromSketchup(origin, this.zero, material);
       model.load(asset).subscribe({
-        next: object3d => {
+        next: (object3d) => {
           this.meshes.push(object3d);
           this.scene.add(object3d);
           subscriber.next(model);
           subscriber.complete();
         },
         error: () => {
-          console.warn(LnrEngine3dService.name, "loadAndAdd", asset, "not shown.");
+          console.warn(LnrEngine3dService.name, 'loadAndAdd', asset, 'not shown.');
           subscriber.next(new NotLoadedObject());
           subscriber.complete();
-        }
+        },
       });
     });
   }
 
   animate() {
-    console.debug(LnrEngine3dService.name, "animate");
+    console.debug(LnrEngine3dService.name, 'animate');
 
     // Run outside angular zones, because it could trigger heavy changeDetection cycles.
     this.ngZone.runOutsideAngular(() => {
       if (document.readyState !== 'loading') {
         this.render();
-      }
-      else {
+      } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
       window.addEventListener('resize', this.onResize);
@@ -286,23 +368,19 @@ export class LnrEngine3dService implements OnDestroy {
     this.renderer.setSize(size.width, size.height);
   }
 
-  static calcContentSize() : {width: number; height: number;} {
-
-    const sideNavWidth = window.innerWidth > 620
-                         ? window.innerWidth * 0.2 + 14
-                         : 18;
+  static calcContentSize(): { width: number; height: number } {
+    const sideNavWidth = window.innerWidth > 620 ? window.innerWidth * 0.2 + 14 : 18;
     const contentWidth = window.innerWidth - sideNavWidth;
 
-    const footerHeight = window.innerWidth > 620
-                         ? window.innerHeight * 0.1
-                         :  window.innerHeight * 0.3;
+    const footerHeight =
+      window.innerWidth > 620 ? window.innerHeight * 0.1 : window.innerHeight * 0.3;
     const contentHeight = window.innerHeight - footerHeight;
 
-    return { width: contentWidth, height: contentHeight};
+    return { width: contentWidth, height: contentHeight };
   }
 
   setTransparent(transparent: boolean) {
-    console.info(LnrEngine3dService.name, "setTransparent", transparent);
+    console.info(LnrEngine3dService.name, 'setTransparent', transparent);
     if (transparent) {
       this.groupStaticCoverBlue.setMaterial(this.materialXray);
       this.groupStaticCoverSilver.setMaterial(this.materialXray);
@@ -323,8 +401,7 @@ export class LnrEngine3dService implements OnDestroy {
       this.groupRotationBlue.setMaterial(this.materialXray);
       this.groupRotationSilver.setMaterial(this.materialXray);
       this.groupExtensionArm.setMaterial(this.materialXray);
-    }
-    else {
+    } else {
       this.groupStaticCoverBlue.setMaterial(this.materialBlue);
       this.groupStaticCoverSilver.setMaterial(this.materialSilver);
       this.groupStaticBaseSilver.setMaterial(this.materialSilver);
@@ -345,7 +422,5 @@ export class LnrEngine3dService implements OnDestroy {
       this.groupRotationSilver.setMaterial(this.materialSilver);
       this.groupExtensionArm.setMaterial(this.materialBlue);
     }
-
   }
-
 }

@@ -1,10 +1,9 @@
-
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { LnrService } from './lnr.service';
 import { LnrEngine3dService } from './lnrengine3d.service';
-import {beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -14,14 +13,15 @@ describe('AppComponent', () => {
         provideZonelessChangeDetection(),
         LnrService,
         {
-          provide: LnrEngine3dService, useValue: {
+          provide: LnrEngine3dService,
+          useValue: {
             createScene: vi.fn(),
             animate: vi.fn(),
             setTransparent: vi.fn(),
             ngOnDestroy: vi.fn(),
-          }
-        }
-      ]
+          },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -35,14 +35,14 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const compiled = fixture.nativeElement as HTMLElement;
     const labels = Array.from(compiled.querySelectorAll('p'));
-    expect(labels.some(p => p.textContent?.includes('Longitudinal motion:'))).toBe(true);
+    expect(labels.some((p) => p.textContent?.includes('Longitudinal motion:'))).toBe(true);
   });
 
   it('should render "Rotational motion:" label', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const compiled = fixture.nativeElement as HTMLElement;
     const labels = Array.from(compiled.querySelectorAll('p'));
-    expect(labels.some(p => p.textContent?.includes('Rotational motion:'))).toBe(true);
+    expect(labels.some((p) => p.textContent?.includes('Rotational motion:'))).toBe(true);
   });
 
   it('should render the longitudinal slider with correct attributes', () => {

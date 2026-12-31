@@ -1,4 +1,12 @@
-import { Component, ViewChild, ElementRef, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ViewChild,
+  ElementRef,
+  OnInit,
+  OnDestroy,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LnrEngine3dService } from './lnrengine3d.service';
 import { LnrService } from './lnr.service';
@@ -6,25 +14,25 @@ import { Vector3 } from 'three';
 import { Overlaybutton, OverlaybuttonClickArgs } from 'overlaybutton';
 
 @Component({
-    selector: 'app-root',
-    imports: [RouterOutlet, Overlaybutton],
-    templateUrl: './app.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './app.component.css'
+  selector: 'app-root',
+  imports: [RouterOutlet, Overlaybutton],
+  templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './app.component.css',
 })
 export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
-
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
   constructor(
     public context: LnrService,
-    private readonly engine3d: LnrEngine3dService) {
+    private readonly engine3d: LnrEngine3dService,
+  ) {
     console.info(AppComponent.name, "c'tor");
   }
 
   ngOnInit(): void {
-    console.info(AppComponent.name, "ngOnInit");
+    console.info(AppComponent.name, 'ngOnInit');
 
     console.debug(AppComponent.name, window.innerWidth, window.innerHeight);
 
@@ -34,11 +42,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    console.info(AppComponent.name, "ngAfterViewInit");
+    console.info(AppComponent.name, 'ngAfterViewInit');
   }
 
   ngOnDestroy(): void {
-    console.info(AppComponent.name, "ngOnDestroy");
+    console.info(AppComponent.name, 'ngOnDestroy');
     this.engine3d.ngOnDestroy();
   }
 
@@ -46,7 +54,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const value = Number(event.value);
     console.debug(value);
 
-    const alpha = value / 255 * Math.PI;
+    const alpha = (value / 255) * Math.PI;
 
     const magicNum = -49.2;
     const magicAng = 0.307;
@@ -88,21 +96,21 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onOverlayButtonClick(args: OverlaybuttonClickArgs): void {
-    console.info(AppComponent.name, "onOverlayButtonClick", args.open);
+    console.info(AppComponent.name, 'onOverlayButtonClick', args.open);
 
     this.context.visibilitiesOpen = args.open;
   }
 
   onTransparentChecked() {
     const checked = !this.context.showAsTransparent;
-    console.info(AppComponent.name, "onTransparentChecked", checked);
+    console.info(AppComponent.name, 'onTransparentChecked', checked);
     this.engine3d.setTransparent(checked);
     this.context.showAsTransparent = checked;
   }
 
   onCoverChecked() {
     const checked = !this.context.showCover;
-    console.info(AppComponent.name, "onCoverChecked", checked);
+    console.info(AppComponent.name, 'onCoverChecked', checked);
     this.engine3d.groupStaticCoverBlue.setVisible(checked);
     this.engine3d.groupStaticCoverSilver.setVisible(checked);
     this.context.showCover = checked;

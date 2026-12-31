@@ -1,8 +1,7 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class LnrService {
-
   showAsTransparent = false;
   showCover = false;
   visibilitiesOpen: boolean = false;
@@ -10,5 +9,4 @@ export class LnrService {
   constructor() {
     console.info(LnrService.name, "c'tor");
   }
-
 }
