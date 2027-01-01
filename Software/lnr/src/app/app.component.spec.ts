@@ -19,6 +19,7 @@ describe('AppComponent', () => {
               useValue: {
                 createScene: vi.fn(),
                 animate: vi.fn(),
+                requestRender: vi.fn(),
                 setTransparent: vi.fn(),
                 ngOnDestroy: vi.fn(),
               },

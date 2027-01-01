@@ -14,9 +14,11 @@ export class LnrEngine3dService implements OnDestroy {
   private scene: THREE.Scene;
   private controls: OrbitControls;
   private frameId: number | null = null;
+  private renderScheduled = false;
 
   private readonly onResize = () => this.resize();
-  private readonly onDomContentLoaded = () => this.render();
+  private readonly onDomContentLoaded = () => this.requestRender();
+  private readonly onControlsChange = () => this.requestRender();
 
   private meshes: THREE.Object3D[] = [];
   private groups: { object: LoadableObject; material: THREE.Material }[] = [];
@@ -64,10 +66,12 @@ export class LnrEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.renderScheduled = false;
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
+    this.controls?.removeEventListener('change', this.onControlsChange);
     this.controls?.dispose();
     this.meshes.forEach((m) => {
       m.traverse((child) => {
@@ -108,6 +112,7 @@ export class LnrEngine3dService implements OnDestroy {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.minDistance = 50;
     this.controls.maxDistance = 500;
+    this.controls.addEventListener('change', this.onControlsChange);
 
     const light = new THREE.PointLight(0xffffff, 10, 0, 0);
     light.position.set(300, -700, 0);
@@ -337,6 +342,7 @@ export class LnrEngine3dService implements OnDestroy {
           this.scene.add(object3d);
           assign(model);
           this.groups.push({ object: model, material });
+          this.requestRender();
         },
         error: () => {
           console.warn(LnrEngine3dService.name, 'loadGroup', asset, 'not shown.');
@@ -352,7 +358,7 @@ export class LnrEngine3dService implements OnDestroy {
     // Run outside angular zones, because it could trigger heavy changeDetection cycles.
     this.ngZone.runOutsideAngular(() => {
       if (document.readyState !== 'loading') {
-        this.render();
+        this.requestRender();
       } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
@@ -360,11 +366,18 @@ export class LnrEngine3dService implements OnDestroy {
     });
   }
 
-  private render() {
-    this.frameId = requestAnimationFrame(() => {
-      this.render();
+  requestRender() {
+    if (this.renderScheduled || !this.renderer || !this.scene || !this.camera) {
+      return;
+    }
+    this.renderScheduled = true;
+    this.ngZone.runOutsideAngular(() => {
+      this.frameId = requestAnimationFrame(() => {
+        this.renderScheduled = false;
+        this.frameId = null;
+        this.renderer.render(this.scene, this.camera);
+      });
     });
-    this.renderer.render(this.scene, this.camera);
   }
 
   private resize() {
@@ -374,6 +387,7 @@ export class LnrEngine3dService implements OnDestroy {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(size.width, size.height);
+    this.requestRender();
   }
 
   static calcContentSize(): { width: number; height: number } {
@@ -392,5 +406,6 @@ export class LnrEngine3dService implements OnDestroy {
     for (const { object, material } of this.groups) {
       object.setMaterial(transparent ? this.materialXray : material);
     }
+    this.requestRender();
   }
 }
