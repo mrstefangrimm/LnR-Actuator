@@ -17,6 +17,7 @@ import { Overlaybutton, OverlaybuttonClickArgs } from 'overlaybutton';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, Overlaybutton],
+  providers: [LnrEngine3dService],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.component.css',
@@ -48,7 +49,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnDestroy(): void {
     console.info(AppComponent.name, 'ngOnDestroy');
-    this.engine3d.ngOnDestroy();
   }
 
   onLngChanged(event: HTMLInputElement) {
