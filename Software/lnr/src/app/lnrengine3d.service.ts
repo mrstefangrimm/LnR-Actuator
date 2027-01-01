@@ -3,7 +3,6 @@ import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
-import { Subscription } from 'rxjs';
 
 @Injectable()
 export class LnrEngine3dService implements OnDestroy {
@@ -25,7 +24,7 @@ export class LnrEngine3dService implements OnDestroy {
   private meshes: THREE.Object3D[] = [];
   private groups: { object: LoadableObject; material: THREE.Material }[] = [];
   private materials: THREE.Material[] = [];
-  private subscriptions = new Subscription();
+  private destroyed = false;
 
   private materialBlue: THREE.Material;
   private materialWhite: THREE.Material;
@@ -64,13 +63,12 @@ export class LnrEngine3dService implements OnDestroy {
 
   ngOnDestroy() {
     console.info(LnrEngine3dService.name, 'ngOnDestroy');
+    this.destroyed = true;
     if (this.frameId != null) {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
     this.renderScheduled = false;
-    this.subscriptions.unsubscribe();
-    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     this.resizeObserver?.disconnect();
@@ -94,6 +92,7 @@ export class LnrEngine3dService implements OnDestroy {
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
     console.info(LnrEngine3dService.name, 'createScene');
+    this.destroyed = false;
 
     this.canvas = canvas.nativeElement;
     const w = width;
@@ -332,30 +331,29 @@ export class LnrEngine3dService implements OnDestroy {
     }
   }
 
-  private loadGroup(
+  private async loadGroup(
     origin: Vector3,
     material: THREE.Material,
     asset: string,
     visible: boolean,
     assign: (obj: LoadableObject) => void,
-  ): void {
+  ): Promise<void> {
     const model = LoadedObject.createFromSketchup(origin, this.zero, material);
-    const load$ = visible ? model.load(asset) : model.loadInvisible(asset);
-    this.subscriptions.add(
-      load$.subscribe({
-        next: (object3d) => {
-          this.meshes.push(object3d);
-          this.scene.add(object3d);
-          assign(model);
-          this.groups.push({ object: model, material });
-          this.requestRender();
-        },
-        error: () => {
-          console.warn(LnrEngine3dService.name, 'loadGroup', asset, 'not shown.');
-          assign(new NotLoadedObject());
-        },
-      }),
-    );
+    try {
+      const object3d = await (visible ? model.load(asset) : model.loadInvisible(asset));
+      if (this.destroyed) {
+        model.dispose();
+        return;
+      }
+      this.meshes.push(object3d);
+      this.scene.add(object3d);
+      assign(model);
+      this.groups.push({ object: model, material });
+      this.requestRender();
+    } catch {
+      console.warn(LnrEngine3dService.name, 'loadGroup', asset, 'not shown.');
+      assign(new NotLoadedObject());
+    }
   }
 
   animate() {
