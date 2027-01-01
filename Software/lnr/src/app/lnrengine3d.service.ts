@@ -3,7 +3,7 @@ import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
-import { Observable, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class LnrEngine3dService implements OnDestroy {
@@ -19,6 +19,8 @@ export class LnrEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private groups: { object: LoadableObject; material: THREE.Material }[] = [];
+  private materials: THREE.Material[] = [];
   private subscriptions = new Subscription();
 
   private materialBlue: THREE.Material;
@@ -76,13 +78,9 @@ export class LnrEngine3dService implements OnDestroy {
       this.scene?.remove(m);
     });
     this.meshes = [];
-    this.materialBlue?.dispose();
-    this.materialWhite?.dispose();
-    this.materialAnthracite?.dispose();
-    this.materialSilver?.dispose();
-    this.materialGold?.dispose();
-    this.materialWood?.dispose();
-    this.materialXray?.dispose();
+    this.groups = [];
+    this.materials.forEach((m) => m.dispose());
+    this.materials = [];
     this.renderer?.dispose();
   }
 
@@ -161,226 +159,191 @@ export class LnrEngine3dService implements OnDestroy {
       opacity: 0.5,
       transparent: true,
     });
+    this.materials = [
+      this.materialBlue,
+      this.materialWhite,
+      this.materialAnthracite,
+      this.materialSilver,
+      this.materialGold,
+      this.materialWood,
+      this.materialXray,
+    ];
+    this.groups = [];
 
-    this.subscriptions.add(
-      this.loadInvisibleAndAdd(
-        this.zero,
-        this.materialBlue,
-        'assets/LnR-VirmsGroupStaticCoverBlue.obj',
-      ).subscribe({
-        next: (obj) => (this.groupStaticCoverBlue = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadInvisibleAndAdd(
-        this.zero,
-        this.materialSilver,
-        'assets/LnR-VirmsGroupStaticCoverSilver.obj',
-      ).subscribe({
-        next: (obj) => (this.groupStaticCoverSilver = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialSilver,
-        'assets/LnR-VirmsGroupStaticBaseSilver.obj',
-      ).subscribe({
-        next: (obj) => (this.groupStaticBaseSilver = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialGold,
-        'assets/LnR-VirmsGroupStaticBaseGold.obj',
-      ).subscribe({
-        next: (obj) => (this.groupStaticBaseGold = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialAnthracite,
-        'assets/LnR-VirmsGroupStaticBaseAnthracite.obj',
-      ).subscribe({
-        next: (obj) => (this.groupStaticBaseAnthracite = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialBlue,
-        'assets/LnR-VirmsGroupStaticBaseBlue.obj',
-      ).subscribe({
-        next: (obj) => (this.groupStaticBaseBlue = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialSilver,
-        'assets/LnR-VirmsGroupCarriageSilver.obj',
-      ).subscribe({
-        next: (obj) => (this.groupCarriageSilver = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialBlue,
-        'assets/LnR-VirmsGroupCarriageBlue.obj',
-      ).subscribe({
-        next: (obj) => (this.groupCarriageBlue = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialGold,
-        'assets/LnR-VirmsGroupCarriageGold.obj',
-      ).subscribe({
-        next: (obj) => (this.groupCarriageGold = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        this.zero,
-        this.materialAnthracite,
-        'assets/LnR-VirmsGroupCarriageAnthracite.obj',
-      ).subscribe({
-        next: (obj) => (this.groupCarriageAnthracite = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(10.14, -46.93, 0),
-        this.materialGold,
-        'assets/LnR-VirmsGroupServoArmGold.obj',
-      ).subscribe({
-        next: (obj) => (this.groupServoArmGold = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(10.14, -46.93, 0),
-        this.materialSilver,
-        'assets/LnR-VirmsGroupServoArmSilver.obj',
-      ).subscribe({
-        next: (obj) => (this.groupServoArmSilver = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(10.14, -46.93, 0),
-        this.materialAnthracite,
-        'assets/LnR-VirmsGroupServoArmAnthracite.obj',
-      ).subscribe({
-        next: (obj) => (this.groupServoArmAnthracite = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(10.14, -46.93, 0),
-        this.materialBlue,
-        'assets/LnR-VirmsGroupServoArmBlue.obj',
-      ).subscribe({
-        next: (obj) => (this.groupServoArmBlue = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(8.43, 0, -19),
-        this.materialWhite,
-        'assets/LnR-VirmsGroupRotationWhite.obj',
-      ).subscribe({
-        next: (obj) => (this.groupRotationWhite = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(8.43, 0, -19),
-        this.materialWood,
-        'assets/LnR-VirmsGroupRotationWood.obj',
-      ).subscribe({
-        next: (obj) => (this.groupRotationWood = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(8.43, 0, -19),
-        this.materialBlue,
-        'assets/LnR-VirmsGroupRotationBlue.obj',
-      ).subscribe({
-        next: (obj) => (this.groupRotationBlue = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(8.43, 0, -19),
-        this.materialSilver,
-        'assets/LnR-VirmsGroupRotationSilver.obj',
-      ).subscribe({
-        next: (obj) => (this.groupRotationSilver = obj),
-      }),
-    );
-    this.subscriptions.add(
-      this.loadAndAdd(
-        new Vector3(0.65, 2.41, 0),
-        this.materialBlue,
-        'assets/LnR-VirmsGroupExtensionArm.obj',
-      ).subscribe({
-        next: (obj) => (this.groupExtensionArm = obj),
-      }),
-    );
+    const servoArmOrigin = new Vector3(10.14, -46.93, 0);
+    const rotationOrigin = new Vector3(8.43, 0, -19);
+    const extensionArmOrigin = new Vector3(0.65, 2.41, 0);
+
+    const groupConfigs: {
+      origin: Vector3;
+      material: THREE.Material;
+      asset: string;
+      visible: boolean;
+      assign: (obj: LoadableObject) => void;
+    }[] = [
+      {
+        origin: this.zero,
+        material: this.materialBlue,
+        asset: 'assets/LnR-VirmsGroupStaticCoverBlue.obj',
+        visible: false,
+        assign: (obj) => (this.groupStaticCoverBlue = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialSilver,
+        asset: 'assets/LnR-VirmsGroupStaticCoverSilver.obj',
+        visible: false,
+        assign: (obj) => (this.groupStaticCoverSilver = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialSilver,
+        asset: 'assets/LnR-VirmsGroupStaticBaseSilver.obj',
+        visible: true,
+        assign: (obj) => (this.groupStaticBaseSilver = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialGold,
+        asset: 'assets/LnR-VirmsGroupStaticBaseGold.obj',
+        visible: true,
+        assign: (obj) => (this.groupStaticBaseGold = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialAnthracite,
+        asset: 'assets/LnR-VirmsGroupStaticBaseAnthracite.obj',
+        visible: true,
+        assign: (obj) => (this.groupStaticBaseAnthracite = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialBlue,
+        asset: 'assets/LnR-VirmsGroupStaticBaseBlue.obj',
+        visible: true,
+        assign: (obj) => (this.groupStaticBaseBlue = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialSilver,
+        asset: 'assets/LnR-VirmsGroupCarriageSilver.obj',
+        visible: true,
+        assign: (obj) => (this.groupCarriageSilver = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialBlue,
+        asset: 'assets/LnR-VirmsGroupCarriageBlue.obj',
+        visible: true,
+        assign: (obj) => (this.groupCarriageBlue = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialGold,
+        asset: 'assets/LnR-VirmsGroupCarriageGold.obj',
+        visible: true,
+        assign: (obj) => (this.groupCarriageGold = obj),
+      },
+      {
+        origin: this.zero,
+        material: this.materialAnthracite,
+        asset: 'assets/LnR-VirmsGroupCarriageAnthracite.obj',
+        visible: true,
+        assign: (obj) => (this.groupCarriageAnthracite = obj),
+      },
+      {
+        origin: servoArmOrigin,
+        material: this.materialGold,
+        asset: 'assets/LnR-VirmsGroupServoArmGold.obj',
+        visible: true,
+        assign: (obj) => (this.groupServoArmGold = obj),
+      },
+      {
+        origin: servoArmOrigin,
+        material: this.materialSilver,
+        asset: 'assets/LnR-VirmsGroupServoArmSilver.obj',
+        visible: true,
+        assign: (obj) => (this.groupServoArmSilver = obj),
+      },
+      {
+        origin: servoArmOrigin,
+        material: this.materialAnthracite,
+        asset: 'assets/LnR-VirmsGroupServoArmAnthracite.obj',
+        visible: true,
+        assign: (obj) => (this.groupServoArmAnthracite = obj),
+      },
+      {
+        origin: servoArmOrigin,
+        material: this.materialBlue,
+        asset: 'assets/LnR-VirmsGroupServoArmBlue.obj',
+        visible: true,
+        assign: (obj) => (this.groupServoArmBlue = obj),
+      },
+      {
+        origin: rotationOrigin,
+        material: this.materialWhite,
+        asset: 'assets/LnR-VirmsGroupRotationWhite.obj',
+        visible: true,
+        assign: (obj) => (this.groupRotationWhite = obj),
+      },
+      {
+        origin: rotationOrigin,
+        material: this.materialWood,
+        asset: 'assets/LnR-VirmsGroupRotationWood.obj',
+        visible: true,
+        assign: (obj) => (this.groupRotationWood = obj),
+      },
+      {
+        origin: rotationOrigin,
+        material: this.materialBlue,
+        asset: 'assets/LnR-VirmsGroupRotationBlue.obj',
+        visible: true,
+        assign: (obj) => (this.groupRotationBlue = obj),
+      },
+      {
+        origin: rotationOrigin,
+        material: this.materialSilver,
+        asset: 'assets/LnR-VirmsGroupRotationSilver.obj',
+        visible: true,
+        assign: (obj) => (this.groupRotationSilver = obj),
+      },
+      {
+        origin: extensionArmOrigin,
+        material: this.materialBlue,
+        asset: 'assets/LnR-VirmsGroupExtensionArm.obj',
+        visible: true,
+        assign: (obj) => (this.groupExtensionArm = obj),
+      },
+    ];
+
+    for (const cfg of groupConfigs) {
+      this.loadGroup(cfg.origin, cfg.material, cfg.asset, cfg.visible, cfg.assign);
+    }
   }
 
-  private loadInvisibleAndAdd(
+  private loadGroup(
     origin: Vector3,
     material: THREE.Material,
     asset: string,
-  ): Observable<LoadableObject> {
-    return new Observable<LoadableObject>((subscriber) => {
-      const model = LoadedObject.createFromSketchup(origin, this.zero, material);
-      const sub = model.loadInvisible(asset).subscribe({
+    visible: boolean,
+    assign: (obj: LoadableObject) => void,
+  ): void {
+    const model = LoadedObject.createFromSketchup(origin, this.zero, material);
+    const load$ = visible ? model.load(asset) : model.loadInvisible(asset);
+    this.subscriptions.add(
+      load$.subscribe({
         next: (object3d) => {
           this.meshes.push(object3d);
           this.scene.add(object3d);
-          subscriber.next(model);
-          subscriber.complete();
+          assign(model);
+          this.groups.push({ object: model, material });
         },
         error: () => {
-          console.warn(LnrEngine3dService.name, 'loadAndAdd', asset, 'not shown.');
-          subscriber.next(new NotLoadedObject());
-          subscriber.complete();
+          console.warn(LnrEngine3dService.name, 'loadGroup', asset, 'not shown.');
+          assign(new NotLoadedObject());
         },
-      });
-      return () => sub.unsubscribe();
-    });
-  }
-
-  private loadAndAdd(
-    origin: Vector3,
-    material: THREE.Material,
-    asset: string,
-  ): Observable<LoadableObject> {
-    return new Observable<LoadableObject>((subscriber) => {
-      const model = LoadedObject.createFromSketchup(origin, this.zero, material);
-      const sub = model.load(asset).subscribe({
-        next: (object3d) => {
-          this.meshes.push(object3d);
-          this.scene.add(object3d);
-          subscriber.next(model);
-          subscriber.complete();
-        },
-        error: () => {
-          console.warn(LnrEngine3dService.name, 'loadAndAdd', asset, 'not shown.');
-          subscriber.next(new NotLoadedObject());
-          subscriber.complete();
-        },
-      });
-      return () => sub.unsubscribe();
-    });
+      }),
+    );
   }
 
   animate() {
@@ -426,46 +389,8 @@ export class LnrEngine3dService implements OnDestroy {
 
   setTransparent(transparent: boolean) {
     console.info(LnrEngine3dService.name, 'setTransparent', transparent);
-    if (transparent) {
-      this.groupStaticCoverBlue.setMaterial(this.materialXray);
-      this.groupStaticCoverSilver.setMaterial(this.materialXray);
-      this.groupStaticBaseSilver.setMaterial(this.materialXray);
-      this.groupStaticBaseGold.setMaterial(this.materialXray);
-      this.groupStaticBaseAnthracite.setMaterial(this.materialXray);
-      this.groupStaticBaseBlue.setMaterial(this.materialXray);
-      this.groupCarriageSilver.setMaterial(this.materialXray);
-      this.groupCarriageBlue.setMaterial(this.materialXray);
-      this.groupCarriageGold.setMaterial(this.materialXray);
-      this.groupCarriageAnthracite.setMaterial(this.materialXray);
-      this.groupServoArmGold.setMaterial(this.materialXray);
-      this.groupServoArmSilver.setMaterial(this.materialXray);
-      this.groupServoArmAnthracite.setMaterial(this.materialXray);
-      this.groupServoArmBlue.setMaterial(this.materialXray);
-      this.groupRotationWhite.setMaterial(this.materialXray);
-      this.groupRotationWood.setMaterial(this.materialXray);
-      this.groupRotationBlue.setMaterial(this.materialXray);
-      this.groupRotationSilver.setMaterial(this.materialXray);
-      this.groupExtensionArm.setMaterial(this.materialXray);
-    } else {
-      this.groupStaticCoverBlue.setMaterial(this.materialBlue);
-      this.groupStaticCoverSilver.setMaterial(this.materialSilver);
-      this.groupStaticBaseSilver.setMaterial(this.materialSilver);
-      this.groupStaticBaseGold.setMaterial(this.materialGold);
-      this.groupStaticBaseAnthracite.setMaterial(this.materialAnthracite);
-      this.groupStaticBaseBlue.setMaterial(this.materialBlue);
-      this.groupCarriageSilver.setMaterial(this.materialSilver);
-      this.groupCarriageBlue.setMaterial(this.materialBlue);
-      this.groupCarriageGold.setMaterial(this.materialGold);
-      this.groupCarriageAnthracite.setMaterial(this.materialAnthracite);
-      this.groupServoArmGold.setMaterial(this.materialGold);
-      this.groupServoArmSilver.setMaterial(this.materialSilver);
-      this.groupServoArmAnthracite.setMaterial(this.materialAnthracite);
-      this.groupServoArmBlue.setMaterial(this.materialBlue);
-      this.groupRotationWhite.setMaterial(this.materialWhite);
-      this.groupRotationWood.setMaterial(this.materialWood);
-      this.groupRotationBlue.setMaterial(this.materialBlue);
-      this.groupRotationSilver.setMaterial(this.materialSilver);
-      this.groupExtensionArm.setMaterial(this.materialBlue);
+    for (const { object, material } of this.groups) {
+      object.setMaterial(transparent ? this.materialXray : material);
     }
   }
 }
