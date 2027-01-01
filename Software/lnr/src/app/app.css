@@ -1,4 +1,3 @@
-
 * {
   box-sizing: border-box;
 }
@@ -7,6 +6,11 @@
   float: left;
   width: 80%;
   border: solid thin gray;
+}
+
+#renderCanvas {
+  display: block;
+  max-width: 100%;
 }
 
 .navigation {
@@ -30,7 +34,9 @@
 
 @media only screen and (max-width: 620px) {
   /* For mobile phones: */
-  .content, .navigation, .license {
+  .content,
+  .navigation,
+  .license {
     width: 100%;
   }
 }

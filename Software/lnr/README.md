@@ -1,27 +1,62 @@
-# Lnr
+# LnR Actuator
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.7.
+Interactive 3D web visualization of the **LnR (Linear & Rotary) Actuator**, built with **Angular 22** (zoneless), **Three.js**, and **Vitest**.
 
-## Development server
+## Workspace Structure
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- `src/` — Main `lnr` web application (3D scene, controls, kinematics, and UI).
+- `projects/threeobject/` — Library for loading and manipulating `.obj` 3D models (`LoadedObject`, `LoadableObject`, `NotLoadedObject`).
+- `projects/overlaybutton/` — Standalone overlay menu toggle button component.
+- `public/` — SketchUp-exported `.obj` mesh assets and `favicon.ico` (served from `assets/`).
 
-## Code scaffolding
+## Development Server
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```bash
+npm install
+npm start
+```
+
+Navigate to `http://localhost:4200/`. The app automatically reloads when you change source files.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Build the workspace libraries and application:
 
-## Running unit tests
+```bash
+npx ng build threeobject
+npx ng build overlaybutton
+npm run build
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Production build artifacts are written to `dist/lnr/browser/`.
 
-## Running end-to-end tests
+## Running Unit Tests
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+Unit tests use [Vitest](https://vitest.dev/) via Angular CLI:
 
-## Further help
+```bash
+npx ng test lnr --watch=false
+npx ng test threeobject --watch=false
+npx ng test overlaybutton --watch=false
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Run `npm test` to launch tests interactively in watch mode.
+
+## Docker
+
+Build and serve the production bundle with Nginx:
+
+```bash
+docker build -t lnr .
+docker run -d --rm -p 4201:80 lnr
+```
+
+Then open `http://localhost:4201/`.
+
+## Code Scaffolding
+
+Run `npx ng generate component <name>` (or `directive|pipe|service|class|guard|interface|enum|module`) to scaffold new code.
+
+## Further Help
+
+Check the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) or run `npx ng help`.
